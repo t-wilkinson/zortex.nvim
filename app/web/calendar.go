@@ -70,6 +70,7 @@ func (s *Server) openState() error {
 		return fmt.Errorf("bookmarks: %w", err)
 	}
 	s.bookmarks = bm
+	s.pageData = &pageDataStore{dir: filepath.Join(s.cfg.DataDir, "pagedata")}
 	return nil
 }
 

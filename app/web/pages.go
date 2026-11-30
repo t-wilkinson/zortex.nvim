@@ -90,6 +90,12 @@ func (s *Server) parseTemplates() error {
 		return fmt.Errorf("template slides: %w", err)
 	}
 	s.pages["slides"] = t
+	// an HTML page on its own (/app/…), framed without the layout
+	t, err = template.New("app.html").Funcs(funcs).ParseFS(templateFS, "templates/app.html")
+	if err != nil {
+		return fmt.Errorf("template app: %w", err)
+	}
+	s.pages["app"] = t
 	return nil
 }
 

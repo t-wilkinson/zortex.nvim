@@ -416,6 +416,13 @@ func (s *Server) fileView(w http.ResponseWriter, r *http.Request, rel string, st
 		"Raw":     s.rawURL(rel),
 		"Sandbox": s.sandbox(mt),
 	}
+	if kind == "html" {
+		// pageframe.js: the page's data, MIDI, moving to other pages (pagedata.go)
+		data["FrameScript"] = s.assetURL("/static/pageframe.js")
+		if s.pageData != nil && strings.HasPrefix(mt, "text/html") {
+			data["DataURL"] = s.url("/api/pagedata/" + escapePath(rel))
+		}
+	}
 	if (kind == "html" || kind == "markdown") && strings.HasPrefix(mt, "text/") {
 		if r.URL.Query().Get("source") == "1" {
 			kind = "text"

@@ -6,7 +6,7 @@
   {{if eq .Kind "image"}}<img class="view" src="{{.Raw}}" alt="{{.Title}}">
   {{else if eq .Kind "readable"}}<article class="md-view doc-readable"><div class="body">{{.Body}}</div></article>
   {{else if eq .Kind "pdf"}}<iframe class="view doc" src="{{.Raw}}" title="{{.Title}}"></iframe>
-  {{else if eq .Kind "html"}}<iframe class="view doc" src="{{.Raw}}" sandbox="{{.Sandbox}}" title="{{.Title}}"></iframe>
+  {{else if eq .Kind "html"}}<iframe class="view doc" src="{{.Raw}}" sandbox="{{.Sandbox}}" title="{{.Title}}" allow="autoplay; fullscreen" data-pageframe data-src="{{.Raw}}"{{with .DataURL}} data-pagedata="{{.}}"{{end}} data-base="{{.Base}}"></iframe><script src="{{.FrameScript}}" defer></script>
   {{else if eq .Kind "video"}}<video class="view" src="{{.Raw}}" controls preload="metadata"></video>
   {{else if eq .Kind "audio"}}<audio class="view" src="{{.Raw}}" controls preload="metadata"></audio>
   {{else if eq .Kind "markdown"}}<article class="md-view"><div class="body">{{.Body}}</div></article>{{if .Truncated}}<p class="dim">Showing the first 1 MB. <a href="{{.Raw}}">Open the whole file</a></p>{{end}}

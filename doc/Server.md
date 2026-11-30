@@ -97,6 +97,7 @@ tracking or bookmarks). What lives in `-data`:
 | `web_completions.json` | tasks completed on the web, until Neovim counts their XP |
 | `search_history.json` | what you opened from the search page, which ranks it higher next time |
 | `bookmarks.json` | the pages bookmarked with the top bar's ☆, shown on the home page on every device |
+| `pagedata/` | what HTML pages opened at `/app/…` (or in the file viewer) keep: their settings and scores, one JSON file per page |
 
 Add `-writable` to edit from the browser (the notes folder must be writable
 by the server). Edits are line-level and refused when the note changed since
@@ -106,6 +107,9 @@ a file.
 Add `-html-scripts` to let HTML files in the notes run JavaScript in the file
 viewer. They run sandboxed, in an opaque origin: no access to the site's
 pages or files, and their POSTs are refused. Use it only for HTML you trust.
+Open one at `/app/<path>` to give it the whole window; with `-data` it
+can keep its settings on the server through its frame (see
+[Web: HTML pages as apps](Web.md#files)).
 
 ### Docker
 

@@ -119,8 +119,10 @@ type Server struct {
 	history *search.History
 	// pages kept on the home page (DataDir/bookmarks.json); nil without DataDir
 	bookmarks *bookmarkStore
-	xp        xpCache     // XP summary published by Neovim
-	fired     firedAlerts // the alerts raised lately, for Neovim (GET /api/alerts)
+	// what HTML pages keep between visits (DataDir/pagedata/); nil without DataDir
+	pageData *pageDataStore
+	xp       xpCache     // XP summary published by Neovim
+	fired    firedAlerts // the alerts raised lately, for Neovim (GET /api/alerts)
 
 	editMu      sync.Mutex    // one edit at a time
 	inboxSent   sentIDs       // inbox captures by id, so a resend adds once (edit.go)
@@ -484,6 +486,7 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("GET /n/{rel...}", s.handleNote)
 	page("/f/{rel...}", s.handleFiles)
 	mux.HandleFunc("GET /raw/{rel...}", s.handleRaw)
+	mux.HandleFunc("GET /app/{rel...}", s.handleApp) // an HTML page full screen (pagedata.go)
 	mux.HandleFunc("GET /search", s.handleSearch)
 	mux.HandleFunc("GET /link", s.handleLink)
 	page("/tags", s.handleTags)
@@ -513,6 +516,8 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("POST /api/review/area", s.apiReviewArea)
 	mux.HandleFunc("POST /api/review/finish", s.apiReviewFinish)
 	// finding things
+	mux.HandleFunc("GET /api/pagedata/{rel...}", s.apiPageData)
+	mux.HandleFunc("POST /api/pagedata/{rel...}", s.apiPageDataSave)
 	mux.HandleFunc("GET /api/search", s.apiSearch)
 	mux.HandleFunc("GET /api/link", s.apiResolve)
 	mux.HandleFunc("GET /api/backlinks", s.apiBacklinks)

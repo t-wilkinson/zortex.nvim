@@ -249,6 +249,39 @@ load things from the internet, and send what it sees there. Turn it on only
 for HTML you trust, such as exported notebooks or your own pages. SVG and
 XML never run script.
 
+**HTML pages as apps (`/app/<path>`).** `/app/z/html/trainer.html` shows an
+HTML page on its own, the whole window, without the top bar, for pages that
+are apps (trainers, tools, games); the address's `#fragment` goes to the
+page. Its frame (`static/pageframe.js`, the site's own script, also on the
+file viewer) does for the sandboxed page what it can't do itself, when the
+page asks over `postMessage`:
+
+- **Keep its data on the server** (needs `-data`): settings, scores,
+  progress, in `-data/pagedata/`, so every browser and device sees the same.
+  The frame knows which file it shows, so a page only reaches its own data,
+  and the page's own POSTs are still refused.
+- **Move to another page** of the site, relative to the page
+  (`piano.html#keys`); an HTML page opens as an app again.
+- **Keep its `#fragment` and title** in the address bar and the tab.
+- **Read a MIDI keyboard** (the browser asks the site for it, not the
+  sandboxed page), and **save a file** the page made (an export).
+
+Messages carry `zortex: 1`; a request with an `id` gets its answer with
+`re: <id>`:
+
+| the page sends | the frame answers |
+|---|---|
+| `{type: 'hello'}` | `{type: 'hello', features: [...], storage}` |
+| `{type: 'storage.get'}` | `{type: 'storage.value', data}` or `{type: 'error', error}` |
+| `{type: 'storage.set', data}` | `{type: 'storage.saved'}` or `{type: 'error', error}` (replaces it; a JSON object, at most 4 MB) |
+| `{type: 'navigate', href}` | goes there (this site only) |
+| `{type: 'location', hash}`, `{type: 'title', title}` | (app view) updates the address bar's fragment, the tab's title |
+| `{type: 'midi.connect'}` | `{type: 'midi.state', inputs}`, then `{type: 'midi.message', data, time}` per message (`time` in epoch ms) |
+| `{type: 'download', name, mime, text}` | saves it |
+
+A page opened at `/raw/…` has no frame: it should work without one (keep
+nothing, or fall back to `localStorage` where it runs unsandboxed).
+
 ## Editing
 
 With `-writable` (`ZORTEX_WRITABLE=1`; NixOS `web.writable`), note
@@ -551,6 +584,8 @@ Everything the pages use is plain HTTP with JSON, under `/api/`:
 | `GET /api/bookmarks` | the bookmarks, newest first, as cards: `{bookmarks: [{url, href, title, kind, where?, tags?, lines?, backlinks?, image?, missing?, added}]}` (`kind`: `note`, `folder`, `page`, or a file's kind); `GET /api/bookmarks/cards` is the home page's cards as HTML. Need `-data` (503 without) |
 | `POST /api/bookmarks` | `{url, title?}`: bookmark a page of the site (its path and query, as the browser shows it, `-base` included; the fragment is dropped; `/api/`, `/static/` and the like are refused, 422); again only updates its title; `{ok, url, bookmarked}`. At most 200 |
 | `POST /api/bookmarks/remove` | `{url}`: remove it; `{ok, url, bookmarked: false}` |
+| `GET /api/pagedata/<path>` | what an HTML page keeps (`{data}`, `{}` before the first save); used by its frame ([HTML pages as apps](#files)). Need `-data` (503 without) |
+| `POST /api/pagedata/<path>` | `{data}`: replace it (a JSON object, at most 4 MB); `{ok}`. From the site's pages only: the sandboxed page's own POSTs are refused |
 | `GET /api/calendar?from=&to=` | `days` (entries of `calendar.zortex` with time, text, rendered HTML, task state, whether a notification is scheduled; after a break, the block again with `resume` (its `lnum`, `text` and `url`; `time` and `end` when it's back); the calendar feeds' events among them, with `feed` and no `rel`; the `# Repeating` rules' occurrences, with `repeat`), `notifications`, `count`, `next_event`, `carry`, `feeds` (`name`, `title`, `notify`, and for a notifying feed its dot `color`) |
 | `POST /api/calendar/repeat` | `-writable` only: `{lnum, expect, date}`: tick the occurrence on `date` of the repeating task on line `lnum` of the calendar's `# Repeating` section (`expect`: that line): a done copy goes into today (made from its template when new), with `@for(date)` when it was due another day. `GET /api/calendar`'s days list the occurrences with `repeat`, `date`, and `copy` (the copy's line, then `lnum` and `src` are the copy's and `POST /api/n/…` toggles it) |
 | `POST /api/calendar/carry` | `-writable` only: `{date?}` (default today): copy the open tasks of the 14 days before to the date with the same `@id` and mark the old lines `[>]`, as Neovim's `:ZortexCarryForward`; `{moved, added}`. `GET /api/calendar` has `carry`, how many there are for today (the home page offers a **Carry** button) |

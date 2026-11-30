@@ -191,6 +191,11 @@ that share one folder of plain-text notes.
   browser whose resource folders list their files and what links them.
 - The folder is watched (inotify, on Linux), so a synced edit shows within
   about a second; `-poll` still rescans as a safety net.
+- HTML pages as apps: `/app/<path>` shows an HTML page full screen, and
+  its frame (also the file viewer's) lets the sandboxed page keep its data
+  on the server (`-data/pagedata/`, the same on every device), move to
+  other pages, keep its `#fragment`, read a MIDI keyboard and save files,
+  over `postMessage`; the page's own POSTs are still refused.
 - The top bar's Files menu lists the `z/` folders and your named notes;
   the footer links the pages the top bar doesn't.
 - A JSON API: every page's data at `/api` + its path

@@ -21,6 +21,10 @@ that share one folder of plain-text notes.
   `Label:` / `**Label:**` convert once with
   `nvim -l contrib/migrate_labels.lua ~/zortex` (`--dry-run` first), or
   `:luafile contrib/migrate_labels.lua` then `:ZortexMigrateLabels`.
+- A rule (`---`) ends the bold headings and labels above it: the lines
+  after it belong to the heading again (its links, search results, folds,
+  moves and the web app's views). Headings carry on past it. The syntax
+  tree has the rule lines as `breaks`.
 - One note format, `.zortex`: a header (`@@Name`, aliases, `@Tags`),
   headings, bold headings (`Text:::`), labels (`Ideas::`, any length,
   shown with one colon), lists, tasks, timed calendar lines

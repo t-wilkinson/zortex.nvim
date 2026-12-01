@@ -49,7 +49,8 @@ function M.update_folds(bufnr)
 
 	-- Pass 2: Hierarchical level of each line, from the document syntax.
 	-- Sections start explicit folds (article 0, heading n, bold heading below
-	-- the heading, label below that); other lines nest by indentation.
+	-- the heading, label below that); a rule ("---") closes the bold heading
+	-- and label folds; other lines nest by indentation.
 	local base_level = 0
 	local bold_level = 0
 	local label_level = 0
@@ -81,6 +82,11 @@ function M.update_folds(bufnr)
 				indent_stack = { spaces }
 				raw_levels[i] = base_level + bold_level + label_level
 				explicit_starters[i] = ">" .. raw_levels[i]
+			elseif d.kind == "rule" then
+				-- "---" ends the bold heading and label above: back to the heading
+				bold_level, label_level = 0, 0
+				indent_stack = { spaces }
+				raw_levels[i] = base_level
 			else
 				-- Indented text / lists
 				while #indent_stack > 1 and spaces < indent_stack[#indent_stack] do

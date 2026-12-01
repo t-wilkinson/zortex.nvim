@@ -42,6 +42,11 @@ const (
 	levelLabel = 8
 )
 
+// RuleLevel: a rule ("---", AST.Breaks) ends the sections at this level or
+// deeper, the bold headings and labels above it; what follows belongs to the
+// heading again (core/section.RULE_LEVEL).
+const RuleLevel = levelBold
+
 func headingLevel(n int) int {
 	if n < 1 {
 		return 1
@@ -106,6 +111,7 @@ type AST struct {
 	Lines    []*Line    `json:"lines"`
 	Sections []*Section `json:"sections"`
 	Blocks   []*Block   `json:"blocks"`
+	Breaks   []int      `json:"breaks"` // rule lines ("---") in order: see RuleLevel
 }
 
 func intp(v int) *int       { return &v }
@@ -714,7 +720,7 @@ func ParseWith(lines []string, inline bool, given *Header) *AST {
 	} else {
 		header = ParseHeader(lines, 0)
 	}
-	out := &AST{Version: Version, Header: header, Lines: make([]*Line, 0, len(lines)), Sections: []*Section{}, Blocks: []*Block{}}
+	out := &AST{Version: Version, Header: header, Lines: make([]*Line, 0, len(lines)), Sections: []*Section{}, Blocks: []*Block{}, Breaks: []int{}}
 	if header.NameLnum > 0 {
 		out.Sections = append(out.Sections, &Section{Lnum: header.NameLnum, Type: KindArticle, Level: 0, Text: header.Names[0], Names: header.Names})
 	}
@@ -777,6 +783,8 @@ func ParseWith(lines []string, inline bool, given *Header) *AST {
 					d.Text = nil // "@@Name" outside the header is not an article
 				} else if d.Section {
 					out.Sections = append(out.Sections, &Section{Lnum: lnum, Type: d.Kind, Level: *d.Level, Text: *d.Text})
+				} else if d.Kind == KindRule {
+					out.Breaks = append(out.Breaks, lnum)
 				}
 			}
 		}

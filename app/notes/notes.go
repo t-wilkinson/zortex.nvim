@@ -417,7 +417,7 @@ func FromLines(rel string, lines []string) *Document { return fromLinesWith(rel,
 // fromLinesWith is FromLines with the header given (nil: read).
 func fromLinesWith(rel string, lines []string, given *syntax.Header) *Document {
 	ast := syntax.ParseWith(lines, false, given)
-	d := &Document{Rel: rel, Lines: lines, header: ast.Header, given: given, Tree: buildTree(ast.Sections, len(lines)), byStart: map[int]*Node{}}
+	d := &Document{Rel: rel, Lines: lines, header: ast.Header, given: given, Tree: buildTree(ast.Sections, ast.Breaks, len(lines)), byStart: map[int]*Node{}}
 	d.lines = make([]lineInfo, len(ast.Lines))
 	for i, l := range ast.Lines {
 		info := lineInfo{kind: l.Kind, from: -1}
@@ -449,19 +449,31 @@ func (d *Document) Kind(lnum int) string {
 }
 
 // buildTree assembles sections into a tree (core/section.build_tree_from_sections).
-func buildTree(sections []*syntax.Section, lineCount int) *Node {
+func buildTree(sections []*syntax.Section, breaks []int, lineCount int) *Node {
 	root := &Node{Type: "root", Text: "Root", Level: -1, Start: 1, End: lineCount}
 	stack := []*Node{root}
-	for _, s := range sections {
-		n := &Node{Type: s.Type, Text: s.Text, Names: s.Names, Level: s.Level, Start: s.Lnum, End: s.Lnum}
-		for len(stack) > 1 && stack[len(stack)-1].Level >= s.Level {
-			stack[len(stack)-1].End = s.Lnum - 1
+	// close the open sections at level or deeper, ending before lnum
+	closeAt := func(lnum, level int) {
+		for len(stack) > 1 && stack[len(stack)-1].Level >= level {
+			stack[len(stack)-1].End = lnum - 1
 			stack = stack[:len(stack)-1]
 		}
+	}
+	b := 0
+	for _, s := range sections {
+		// a rule ends the bold headings and labels above it
+		for ; b < len(breaks) && breaks[b] < s.Lnum; b++ {
+			closeAt(breaks[b], syntax.RuleLevel)
+		}
+		n := &Node{Type: s.Type, Text: s.Text, Names: s.Names, Level: s.Level, Start: s.Lnum, End: s.Lnum}
+		closeAt(s.Lnum, s.Level)
 		parent := stack[len(stack)-1]
 		n.Parent = parent
 		parent.Children = append(parent.Children, n)
 		stack = append(stack, n)
+	}
+	for ; b < len(breaks); b++ {
+		closeAt(breaks[b], syntax.RuleLevel)
 	}
 	for _, n := range stack[1:] {
 		n.End = lineCount

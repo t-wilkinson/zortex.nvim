@@ -93,3 +93,63 @@ T.test("sync tools' conflict copies are not notes", function()
 	T.ok(fs.is_conflict_copy("a.sync-conflict-1-2-X.zortex"))
 	T.ok(not fs.is_conflict_copy("sync-conflicts.zortex"))
 end)
+
+-- A rule ("---") ends the bold headings and labels above it: what follows
+-- belongs to the heading again. Headings carry on past it, and a "---" in a
+-- code block is code. (Same note as app/notes TestRuleEndsLabels.)
+local RULE_NOTE = {
+	"@@Note", -- 1
+	"", -- 2
+	"# Plan", -- 3
+	"Goals:::", -- 4
+	"Fitness::", -- 5
+	"- run", -- 6
+	"  Sub::", -- 7
+	"  - stretch", -- 8
+	"---", -- 9
+	"After the rule", -- 10
+	"Next::", -- 11
+	"- x", -- 12
+	"## Sub heading", -- 13
+	"text", -- 14
+	"---", -- 15
+	"# Two", -- 16
+	"Code::", -- 17
+	"```", -- 18
+	"---", -- 19
+	"```", -- 20
+	"still in Code", -- 21
+}
+
+T.test("a rule ends the bold headings and labels above it, back to the heading", function()
+	T.eq(syntax.parse(RULE_NOTE).breaks, { 9, 15 }, "rule lines, not the one in the code block")
+	local doc = Document.from_lines(RULE_NOTE, "/tmp/rule.zortex")
+	local function range(text)
+		local n = doc.tree:find(function(x)
+			return x.text == text
+		end)
+		return { n.start_line, n.end_line }
+	end
+	T.eq(range("Goals"), { 4, 8 })
+	T.eq(range("Fitness"), { 5, 8 })
+	T.eq(range("Sub"), { 7, 8 })
+	T.eq(doc:node_at(10).text, "Plan", "after the rule: the heading's")
+	T.eq(range("Next"), { 11, 12 })
+	T.eq(doc:node_at(11).parent.text, "Plan", "a label after the rule is the heading's")
+	T.eq(range("Sub heading"), { 13, 15 }, "a rule doesn't end a heading")
+	T.eq(range("Plan"), { 3, 15 })
+	T.eq(range("Code"), { 17, 21 })
+	T.eq(doc:node_at(21).text, "Code")
+end)
+
+T.test("folds: a rule closes the bold heading and label folds", function()
+	local buf = vim.api.nvim_create_buf(false, true)
+	vim.api.nvim_buf_set_lines(buf, 0, -1, false, RULE_NOTE)
+	require("zortex.features.folding").update_folds(buf)
+	local folds = vim.b[buf].zortex_folds
+	T.eq(folds[5], ">3", "label under a bold heading")
+	T.eq(folds[9], "1", "the rule is the heading's")
+	T.eq(folds[10], "1")
+	T.eq(folds[11], ">2", "a label after the rule sits right under the heading")
+	vim.api.nvim_buf_delete(buf, { force = true })
+end)

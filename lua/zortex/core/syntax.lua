@@ -12,6 +12,8 @@
 --   ast.lines[lnum]            line descriptor (below)
 --   ast.sections               structural lines in order { lnum, type, level, text, names? }
 --   ast.blocks                 multi-line blocks { kind = "code"|"math"|"table", start, finish, lang? }
+--   ast.breaks                 rule lines ("---") in order: each ends the bold headings and labels
+--                              open above it, back to the heading (core/section)
 --
 -- Line descriptor:
 --   kind         blank | article | tag | heading | bold_heading | label | item
@@ -456,7 +458,7 @@ end
 function M.parse(lines, opts)
 	opts = opts or {}
 	local header = opts.header or M.parse_header(lines)
-	local out = { version = M.VERSION, header = header, lines = {}, sections = {}, blocks = {} }
+	local out = { version = M.VERSION, header = header, lines = {}, sections = {}, blocks = {}, breaks = {} }
 
 	if header.name_lnum then
 		out.sections[1] = {
@@ -518,6 +520,8 @@ function M.parse(lines, opts)
 					d.text = nil
 				elseif d.section then
 					out.sections[#out.sections + 1] = { lnum = lnum, type = d.kind, level = d.level, text = d.text }
+				elseif d.kind == "rule" then
+					out.breaks[#out.breaks + 1] = lnum
 				end
 			end
 		end

@@ -86,3 +86,49 @@ func TestSpansMatchParse(t *testing.T) {
 		t.Error("Title")
 	}
 }
+
+// A rule ("---") ends the bold headings and labels above it: what follows
+// belongs to the heading again. Headings carry on past it, and a "---" in a
+// code block is code. (Same note as tests/test_core.lua.)
+func TestRuleEndsLabels(t *testing.T) {
+	lines := []string{
+		"@@Note", "", "# Plan", "Goals:::", "Fitness::", "- run", "  Sub::", "  - stretch", "---", // 1-9
+		"After the rule", "Next::", "- x", "## Sub heading", "text", "---", // 10-15
+		"# Two", "Code::", "```", "---", "```", "still in Code", // 16-21
+	}
+	if got := syntax.Parse(lines, false).Breaks; !reflect.DeepEqual(got, []int{9, 15}) {
+		t.Errorf("breaks %v, want [9 15]", got)
+	}
+	d := FromLines("rule.zortex", lines)
+	find := func(text string) *Node {
+		var out *Node
+		var walk func(n *Node)
+		walk = func(n *Node) {
+			if n.Text == text && out == nil {
+				out = n
+			}
+			for _, c := range n.Children {
+				walk(c)
+			}
+		}
+		walk(d.Tree)
+		if out == nil {
+			t.Fatalf("no section %q", text)
+		}
+		return out
+	}
+	for _, c := range []struct {
+		text       string
+		start, end int
+	}{{"Goals", 4, 8}, {"Fitness", 5, 8}, {"Sub", 7, 8}, {"Next", 11, 12}, {"Sub heading", 13, 15}, {"Plan", 3, 15}, {"Code", 17, 21}} {
+		if n := find(c.text); n.Start != c.start || n.End != c.end {
+			t.Errorf("%s: lines %d-%d, want %d-%d", c.text, n.Start, n.End, c.start, c.end)
+		}
+	}
+	if n := d.NodeAt(10); n.Text != "Plan" {
+		t.Errorf("after the rule: in %q, want the heading", n.Text)
+	}
+	if n := find("Next"); n.Parent.Text != "Plan" {
+		t.Errorf("a label after the rule is under %q, want the heading", n.Parent.Text)
+	}
+}

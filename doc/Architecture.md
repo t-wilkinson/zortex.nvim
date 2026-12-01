@@ -93,7 +93,7 @@ scale. Before this branch there were two scales (0–8 and
 The Zortex grammar, in one module. It is plain Lua (no `vim.*`), returns plain
 tables, and is the only code that decides what a line or a span is.
 
-- `parse(lines, { inline })` → `{ version, header, lines, sections, blocks }`.
+- `parse(lines, { inline })` → `{ version, header, lines, sections, blocks, breaks }`.
   `lines[lnum]` is a descriptor: `kind` (`blank`, `article`, `tag`,
   `heading`, `bold_heading`, `label`, `item`, `text`, `fence`, `code`,
   `math_fence`, `math`, `table`, `quote`, `footnote`), `indent`, and for
@@ -102,7 +102,8 @@ tables, and is the only code that decides what a line or a span is.
 time, key, key_col, mark, mark_col, content_col }`. `content_col` is where
   inline content starts. `sections` are the structural lines in order (the
   header gives **one** article carrying all its `names`); `blocks` are code,
-  math and table ranges.
+  math and table ranges; `breaks` the rule lines (`---`), each of which
+  ends the bold headings and labels open above it.
 - `classify(line)` classifies a single line (no header or fence context).
 - `item(line)` parses a list item; a checkbox needs text after it.
 - `inline(line, from, to)` → non-overlapping spans `{ type, s, e, … }` with
@@ -163,7 +164,9 @@ footnotes, `@[scope/tag]` searches) is `features/links`.
 ### Sections — `core/section.lua`
 
 `build_tree(lines, ast)` assembles a `Section` tree under a synthetic `root`
-from `ast.sections`. Nodes
+from `ast.sections`: a section ends before the next one of the same or a
+higher level, or before a rule (`ast.breaks`) when it is a bold heading or a
+label (`RULE_LEVEL`, 7; Go: `syntax.RuleLevel`). Nodes
 have `type`, `text` (clean), `level`, `start_line`, `end_line`, `children`,
 `parent`, and `names` (article nodes only).
 

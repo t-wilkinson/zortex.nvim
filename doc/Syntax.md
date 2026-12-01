@@ -46,6 +46,19 @@ level, and a section ends at the next section of the same or a higher level
 | `Bold heading:::` | 7 |
 | `Label::` | 8 + indentation, so indented labels nest |
 
+A rule (`---`) ends the bold headings and labels open above it: what follows
+belongs to the heading again, until the next section. It leaves headings
+alone. So a heading can hold a run of labels, a rule, and more of its own
+text:
+
+```
+# Plan
+Fitness::
+- run 5k
+---
+Back in Plan, not under Fitness
+```
+
 Everything else (list items, text, blocks) belongs to the section above it.
 Nothing inside a code or math block is structure.
 
@@ -92,7 +105,7 @@ Nothing inside a code or math block is structure.
 | `09:00-10:30x not a range` | `text` | |
 | `\| col a \| col b \|` | `table` | rows start and end with `\|` |
 | `> a quote` | `quote` | `> ` and a space |
-| `---` | `rule` | three or more dashes alone on a line: a separator, a slide break in a deck ([slides](Web.md#slides)) |
+| `---` | `rule` | three or more dashes alone on a line: a separator that ends the bold headings and labels above it (back to the heading), a slide break in a deck ([slides](Web.md#slides)) |
 | `--- not a rule` | `text` | nothing may follow the dashes; `***` and `- - -` aren't rules either |
 | `\| not a quote` | `text` | `\|` without a closing `\|` is text |
 | `>not quote` | `text` | the space is required |

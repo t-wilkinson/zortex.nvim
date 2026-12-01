@@ -347,6 +347,14 @@ func (s *Server) structureOf(rel string) []*treeNode {
 		sections := []*treeNode{top}
 		var items []*treeNode // link lines, by indent
 		for lnum := rg.First; lnum <= rg.Last; lnum++ {
+			if syntax.Classify(doc.Lines[lnum-1]).Kind == syntax.KindRule {
+				// "---" ends the bold headings and labels above it
+				for len(sections) > 1 && sections[len(sections)-1].level >= syntax.RuleLevel {
+					sections = sections[:len(sections)-1]
+				}
+				items = items[:0]
+				continue
+			}
 			if n := doc.NodeStartingAt(lnum); n != nil && n.Type != "article" {
 				if lnum == rg.First && n.Level == 1 && strings.EqualFold(strings.TrimSpace(n.Text), structureName) {
 					continue // the # Structure heading itself

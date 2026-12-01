@@ -210,8 +210,14 @@ end
 -- Tree construction (single canonical builder)
 -- =============================================================================
 
--- Build a Section tree from section descriptors (core/syntax `ast.sections`).
-function M.build_tree_from_sections(sections, line_count)
+-- A rule ("---", core/syntax `ast.breaks`) ends the sections at this level or
+-- deeper: the bold headings and labels above it. What follows belongs to the
+-- heading again.
+M.RULE_LEVEL = constants.SECTION_HIERARCHY.levels[constants.SECTION_TYPE.BOLD_HEADING]
+
+-- Build a Section tree from section descriptors (core/syntax `ast.sections`)
+-- and rule lines (`ast.breaks`, optional).
+function M.build_tree_from_sections(sections, line_count, breaks)
 	local root = Section:new({
 		type = "root",
 		text = "Root",
@@ -221,7 +227,20 @@ function M.build_tree_from_sections(sections, line_count)
 	root.level = -1
 
 	local stack = { root }
+	-- Close the open sections at `level` or deeper, ending before `lnum`.
+	local function close(lnum, level)
+		while #stack > 1 and stack[#stack].level >= level do
+			stack[#stack].end_line = lnum - 1
+			table.remove(stack)
+		end
+	end
+	breaks = breaks or {}
+	local b = 1
 	for _, sec in ipairs(sections) do
+		while breaks[b] and breaks[b] < sec.lnum do
+			close(breaks[b], M.RULE_LEVEL)
+			b = b + 1
+		end
 		local section = Section:new({
 			type = sec.type,
 			text = sec.text,
@@ -232,13 +251,14 @@ function M.build_tree_from_sections(sections, line_count)
 		})
 
 		-- Close out any open sections at the same or deeper level.
-		while #stack > 1 and stack[#stack].level >= sec.level do
-			stack[#stack].end_line = sec.lnum - 1
-			table.remove(stack)
-		end
+		close(sec.lnum, sec.level)
 
 		stack[#stack]:add_child(section)
 		stack[#stack + 1] = section
+	end
+	while breaks[b] do
+		close(breaks[b], M.RULE_LEVEL)
+		b = b + 1
 	end
 
 	for i = 2, #stack do
@@ -256,7 +276,7 @@ function M.build_tree(lines, ast)
 		return nil
 	end
 	ast = ast or require("zortex.core.syntax").parse(lines)
-	return M.build_tree_from_sections(ast.sections, #lines)
+	return M.build_tree_from_sections(ast.sections, #lines, ast.breaks)
 end
 
 -- Derive a domain tree from a section tree.

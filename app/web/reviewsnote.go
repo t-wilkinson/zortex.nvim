@@ -103,7 +103,7 @@ func reviewEntries(lines []string) (map[string]*reviewWeek, []string) {
 			to := l
 			for k := l + 1; k <= e.OwnEnd; k++ {
 				c := syntax.Classify(lines[k-1])
-				if c.Kind == syntax.KindHeading || c.Kind == syntax.KindBoldHeading || c.Kind == syntax.KindArticle ||
+				if c.Kind == syntax.KindHeading || c.Kind == syntax.KindBoldHeading || c.Kind == syntax.KindArticle || c.Kind == syntax.KindRule ||
 					(c.Kind == syntax.KindLabel && indentWidthOf(lines[k-1]) <= indent) {
 					break
 				}
@@ -345,7 +345,7 @@ func addUnderLabel(lines []string, from, to int, label, text string) ([]string, 
 		last := l
 		for k := l + 1; k <= to && k <= len(lines); k++ {
 			c := syntax.Classify(lines[k-1])
-			if c.Kind == syntax.KindHeading || c.Kind == syntax.KindBoldHeading ||
+			if c.Kind == syntax.KindHeading || c.Kind == syntax.KindBoldHeading || c.Kind == syntax.KindRule ||
 				(c.Kind == syntax.KindLabel && indentWidthOf(lines[k-1]) <= indent) {
 				break
 			}

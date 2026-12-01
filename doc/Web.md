@@ -252,7 +252,8 @@ XML never run script.
 **HTML pages as apps (`/app/<path>`).** `/app/z/html/trainer.html` shows an
 HTML page on its own, the whole window, without the top bar, for pages that
 are apps (trainers, tools, games); the address's `#fragment` goes to the
-page. Its frame (`static/pageframe.js`, the site's own script, also on the
+page. The file viewer links to it ("apps", beside open, download and
+source) when pages may run script and this one has a `<script>`. Its frame (`static/pageframe.js`, the site's own script, also on the
 file viewer) does for the sandboxed page what it can't do itself, when the
 page asks over `postMessage`:
 

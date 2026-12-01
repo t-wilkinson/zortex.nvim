@@ -195,7 +195,9 @@ that share one folder of plain-text notes.
   its frame (also the file viewer's) lets the sandboxed page keep its data
   on the server (`-data/pagedata/`, the same on every device), move to
   other pages, keep its `#fragment`, read a MIDI keyboard and save files,
-  over `postMessage`; the page's own POSTs are still refused.
+  over `postMessage`; the page's own POSTs are still refused. The file
+  viewer links an HTML page with script to it ("apps", beside open,
+  download and source).
 - The top bar's Files menu lists the `z/` folders and your named notes;
   the footer links the pages the top bar doesn't.
 - A JSON API: every page's data at `/api` + its path

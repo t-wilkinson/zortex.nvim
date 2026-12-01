@@ -24,6 +24,16 @@ func TestPageData(t *testing.T) {
 		`data-pagedata="/api/pagedata/z/docs/page.html"`, `sandbox="allow-scripts"`, `/static/pageframe.js?v=`)
 	// the file viewer frames it the same way
 	expect(t, ts, "/f/z/docs/page.html", 200, `data-pageframe data-src="/raw/z/docs/page.html" data-pagedata="/api/pagedata/z/docs/page.html"`, `/static/pageframe.js?v=`)
+	// the file viewer links to the app view of a page with script…
+	expect(t, ts, "/f/z/docs/page.html", 200, `<a href="/app/z/docs/page.html" title="Open it on its own, the whole window; it keeps its settings">apps</a>`)
+	expect(t, ts, "/f/z/docs/page.html?source=1", 200, `>apps</a>`)
+	// …not of one without (a document to read)
+	if err := os.WriteFile(filepath.Join(dir, "z", "docs", "static.html"), []byte("<h1>Notes</h1><p>no script</p>"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if body := expect(t, ts, "/f/z/docs/static.html", 200, `<iframe`); strings.Contains(body, ">apps</a>") {
+		t.Error("apps link for a page without script")
+	}
 	// not HTML: the file viewer; nothing there: not found
 	if code, h, _ := get(t, ts, "/app/z/docs/notes.txt"); code != http.StatusFound || h.Get("Location") != "/f/z/docs/notes.txt" {
 		t.Errorf("app view of a text file: %d %s", code, h.Get("Location"))
@@ -77,6 +87,10 @@ func TestPageDataWithoutDataDir(t *testing.T) {
 	body := expect(t, ts, "/app/z/docs/page.html", 200, `data-pageframe`)
 	if strings.Contains(body, "data-pagedata") {
 		t.Error("data address without -data")
+	}
+	// scripts don't run here (no -html-scripts): not an app
+	if body := expect(t, ts, "/f/z/docs/page.html", 200, `<iframe`); strings.Contains(body, ">apps</a>") {
+		t.Error("apps link without -html-scripts")
 	}
 	expect(t, ts, "/api/pagedata/z/docs/page.html", http.StatusServiceUnavailable, "-data")
 }

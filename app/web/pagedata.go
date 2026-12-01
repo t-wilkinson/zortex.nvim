@@ -1,6 +1,7 @@
 package web
 
 import (
+	"bytes"
 	"encoding/json"
 	"errors"
 	"io"
@@ -78,6 +79,27 @@ func (s *Server) htmlPage(r *http.Request) (string, bool) {
 		return "", false
 	}
 	return rel, strings.SplitN(mimeOf(rel), ";", 2)[0] == "text/html"
+}
+
+// appPage: rel is an HTML page that runs as an app — page scripts are on
+// (-html-scripts) and it has a <script> — so the file viewer offers its app
+// view beside open, download and source. A page without script (an exported
+// document) is just read.
+func (s *Server) appPage(rel, mt string) bool {
+	if !s.cfg.HTMLScripts || !strings.HasPrefix(mt, "text/html") {
+		return false
+	}
+	abs, _, ok := s.resolvePath(rel)
+	if !ok {
+		return false
+	}
+	f, err := os.Open(abs)
+	if err != nil {
+		return false
+	}
+	defer f.Close()
+	head, _ := io.ReadAll(io.LimitReader(f, 1<<20))
+	return bytes.Contains(bytes.ToLower(head), []byte("<script"))
 }
 
 // GET /app/{rel...}: an HTML page on its own, the whole window, without the

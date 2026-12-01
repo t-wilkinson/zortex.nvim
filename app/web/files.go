@@ -422,6 +422,9 @@ func (s *Server) fileView(w http.ResponseWriter, r *http.Request, rel string, st
 		if s.pageData != nil && strings.HasPrefix(mt, "text/html") {
 			data["DataURL"] = s.url("/api/pagedata/" + escapePath(rel))
 		}
+		if s.appPage(rel, mt) {
+			data["App"] = s.url("/app/" + escapePath(rel)) // the "apps" link: full screen
+		}
 	}
 	if (kind == "html" || kind == "markdown") && strings.HasPrefix(mt, "text/") {
 		if r.URL.Query().Get("source") == "1" {

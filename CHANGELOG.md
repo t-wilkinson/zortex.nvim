@@ -217,6 +217,11 @@ that share one folder of plain-text notes.
 - Bookmarks: the top bar's ☆ keeps the page you're on (a note, a folder, a
   file, a review, a search) on the server, and the home page shows them as
   cards on every device, updated live.
+- Tabs in the installed app, which has no browser tabs: a row under the top
+  bar that scrolls sideways, and swiping the page left or right moves to
+  the next or previous tab (+ opens one, × closes it; a scroll position is
+  kept per tab). Off in a browser unless the footer's "Show tabs" turns it
+  on.
 - `/projects`, `/project`, `/okr` (objectives against the time passed, each
   season's name and tier, key results nothing can move), `/areas` (every
   area with its XP, level, objectives and projects, and the area XP of all

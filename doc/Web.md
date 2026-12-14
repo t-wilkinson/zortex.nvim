@@ -428,6 +428,18 @@ its own window, without the browser's bars, at the home page; long-pressing
 the icon offers Search and Projects (and Add to inbox with `-writable`). Browsers allow this over HTTPS only
 (and on `localhost`), so serve it as in [Server.md](Server.md#3-put-it-behind-a-login).
 
+Tabs. The installed app has no browser tabs, so it has its own: a row
+under the top bar, scrolled sideways when there are more than fit. Each
+tab is a page, and following a link changes the tab you're on. Swipe the
+page left for the next tab and right for the previous one (a code block
+or table that scrolls sideways scrolls instead, and so does a zoomed-in
+page); tap a tab to go to it, × to close the one you're on, + to open the
+home page in a new one. A tab comes back where you left it, scrolled to
+the same place, and the tabs are still there when the app is next opened.
+Back goes back through the pages you saw, switching tab with them. In a
+browser the row is off, since the browser has tabs; **Show tabs** in the
+footer turns it on for that device (and **Hide tabs** off, in the app too).
+
 Recent pages read offline. The app keeps the last 60 pages you opened on
 the device, so when the phone is offline or the server can't be reached, a
 page you read lately opens as a saved copy (it says when it was saved), and

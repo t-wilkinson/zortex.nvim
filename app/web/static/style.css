@@ -937,3 +937,38 @@ ul.cal-items li.done a { text-decoration: line-through; text-decoration-color: c
 .site-foot nav { display: flex; flex-wrap: wrap; gap: 0.4rem 1.2rem; max-width: 64rem; margin: 0 auto; }
 .site-foot a { color: var(--dim); }
 .site-foot a:hover { color: var(--accent); }
+
+/* tabs (tabs.js): a row under the top bar, in the installed app or when
+   turned on in the footer; swiping the page changes tabs */
+.top.has-tabs { flex-wrap: wrap; row-gap: 0.45rem; }
+.tabbar { order: 10; flex-basis: calc(100% + 2rem); min-width: 0; display: flex; align-items: center; gap: 0.3rem; margin: 0 -1rem -0.55rem; padding: 0 0.6rem; border-top: 1px solid var(--rule); }
+.tabbar .tabs { position: relative; flex: 0 1 auto; min-width: 0; display: flex; gap: 0.2rem; list-style: none; margin: 0; padding: 0.3rem 0; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x proximity; scrollbar-width: none; }
+.tabbar .tabs::-webkit-scrollbar { display: none; }
+.tab { flex: none; display: flex; align-items: center; max-width: 12rem; border-radius: 6px; scroll-snap-align: start; }
+.tab a { flex: 1; min-width: 0; padding: 0.25rem 0.65rem; font-size: 0.85rem; color: var(--dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tab a:hover { color: var(--ink); text-decoration: none; }
+.tab.on { background: var(--panel); box-shadow: inset 0 0 0 1px var(--rule); }
+.tab.on a { color: var(--ink); font-weight: 600; }
+.tab.peek { background: var(--accent-soft); }
+.tab.peek a { color: var(--accent); }
+.tab-x { flex: none; border: 0; background: none; color: var(--dim); font: inherit; font-size: 1rem; line-height: 1; padding: 0.25rem 0.5rem 0.25rem 0; cursor: pointer; }
+.tab-x:hover, .tab-x:focus-visible { color: var(--broken); }
+.tab:not(.on) .tab-x { display: none; } /* a phone: close the tab you're on */
+@media (hover: hover) {
+  .tab:not(.on) .tab-x { display: block; visibility: hidden; }
+  .tab:hover .tab-x, .tab .tab-x:focus-visible { visibility: visible; }
+}
+.tab-new { flex: none; width: 2rem; height: 1.75rem; border: 1px solid var(--rule); border-radius: 6px; background: none; color: var(--dim); font: inherit; font-size: 1.05rem; line-height: 1; cursor: pointer; }
+.tab-new:hover, .tab-new:focus-visible { color: var(--accent); border-color: var(--accent); }
+@media (pointer: coarse) {
+  .tab a, .tab-x { padding-top: 0.45rem; padding-bottom: 0.45rem; }
+  .tab-new { width: 2.4rem; height: 2.1rem; }
+}
+html.tab-swiping { overflow-x: clip; }
+main.tab-enter-next { animation: tab-in-next 0.18s ease-out; }
+main.tab-enter-prev { animation: tab-in-prev 0.18s ease-out; }
+@keyframes tab-in-next { from { transform: translateX(16%); opacity: 0; } }
+@keyframes tab-in-prev { from { transform: translateX(-16%); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { main.tab-enter-next, main.tab-enter-prev { animation: none; } }
+.foot-btn { border: 0; background: none; padding: 0; font: inherit; color: var(--dim); cursor: pointer; }
+.foot-btn:hover, .foot-btn:focus-visible { color: var(--accent); }
